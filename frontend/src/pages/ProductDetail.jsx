@@ -1,6 +1,8 @@
 import React, { useState } from "react";
-import { useParams } from "react-router-dom";
+import { useParams, useNavigate } from "react-router-dom";
+import toast, { Toaster } from "react-hot-toast";
 import { useCart } from "../context/CartContext";
+import useRequireAuth, { useResumePendingCart } from "../hooks/useRequireAuth";
 
 // Import your cake images
 import img1 from "../assets/1.jpg";
@@ -122,17 +124,30 @@ export default function ProductDetail() {
 
   const product = allProducts.find((p) => p.id === Number(id));
 
+  // Guests who press "Add to Cart" are sent through register -> verify -> login.
+  // These hooks must stay above the early return below.
+  const requireAuth = useRequireAuth();
+  useResumePendingCart((item) => {
+    // They are back on this page after logging in: add what they wanted.
+    if (product && item.id === product.id) addToCart(product, item.quantity);
+  });
+
   if (!product) {
     return <p className="text-center text-gray-600 mt-20">Product not found.</p>;
   }
+  const navigate = useNavigate();
 
-  const handleAddToCart = () => {
+const handleAddToCart = () =>
+  requireAuth({ id: product.id, quantity }, () => {
     addToCart(product, quantity);
-    alert(`${product.name} added to cart!`);
-  };
 
+    toast.success(`${product.name} added to cart!`);
+
+    navigate("/cart");
+  });
   return (
     <div className="max-w-6xl mx-auto px-6 py-12">
+      <Toaster position="top-right" />
       <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
         {/* Image */}
         <div>
@@ -160,7 +175,7 @@ export default function ProductDetail() {
               type="number"
               min="1"
               value={quantity}
-              onChange={(e) => setQuantity(Number(e.target.value))}
+              onChange={(e) => setQuantity(Math.max(1, Number(e.target.value) || 1))}
               className="w-20 border rounded-lg p-2 text-center"
             />
           </div>

@@ -136,7 +136,7 @@ const Footer = () => {
           <ul className="space-y-2 text-sm opacity-90">
             <li className="flex items-center gap-2"><MapPin size={16} /> Kibwezi, Kenya</li>
             <li className="flex items-center gap-2"><Phone size={16} /> +254 792 702 398</li>
-            <li className="flex items-center gap-2"><Mail size={16} /> bakers@example.com</li>
+            <li className="flex items-center gap-2"><Mail size={16} /> clairemutindi324@gmail.com</li>
           </ul>
         </div>
       </div>
