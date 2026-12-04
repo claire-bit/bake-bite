@@ -10,9 +10,24 @@ User = get_user_model()
 class UserSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
-        fields = ["id", "first_name", "last_name", "email", "phone_number", "address"]
-        read_only_fields = ["id", "email"]
-
+        fields = [
+            "id",
+            "first_name",
+            "last_name",
+            "email",
+            "phone_number",
+            "address",
+            "is_staff",
+            "is_superuser",
+            "date_joined",
+        ]
+        read_only_fields = [
+            "id",
+            "email",
+            "is_staff",
+            "is_superuser",
+            "date_joined",
+        ]
 
 class RegisterSerializer(serializers.ModelSerializer):
     password = serializers.CharField(write_only=True)
@@ -36,7 +51,7 @@ class RegisterSerializer(serializers.ModelSerializer):
         return value
 
     def create(self, validated_data):
-        # The email doubles as the username, so the form never asks for one.
+        
         return User.objects.create_user(
             username=validated_data["email"], is_active=False, **validated_data
         )
@@ -55,8 +70,12 @@ class EmailTokenObtainPairSerializer(TokenObtainPairSerializer):
         user = User.objects.filter(email__iexact=email).first()
 
         if user and not user.is_active and user.check_password(attrs["password"]):
+            
             raise AuthenticationFailed(
-                "Please verify your email before logging in.", "email_not_verified"
+                {
+                    "detail": "Please verify your email before logging in.",
+                    "code": "email_not_verified",
+                }
             )
 
         attrs[self.username_field] = user.get_username() if user else email
