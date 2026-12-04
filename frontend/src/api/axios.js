@@ -34,7 +34,7 @@ api.interceptors.response.use(
     const original = error.config;
     const isAuthCall =
       original?.url?.includes("users/login/") ||
-      original?.url?.includes("token/refresh/");
+      original?.url?.includes("users/refresh/");
 
     if (
       error.response?.status === 401 &&
@@ -44,7 +44,7 @@ api.interceptors.response.use(
     ) {
       original._retry = true;
       try {
-        const { data } = await axios.post(`${BASE_URL}/users/token/refresh/`, {
+        const { data } = await axios.post(`${BASE_URL}/users/refresh/`, {
           refresh: getToken("refresh"),
         });
         const store = localStorage.getItem("refresh") ? localStorage : sessionStorage;
