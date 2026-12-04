@@ -1,23 +1,42 @@
-// src/context/CartContext.jsx
-import React, { createContext, useContext, useState } from "react";
+import React, { createContext, useContext, useEffect, useState } from "react";
 
 const CartContext = createContext();
+const STORAGE_KEY = "bb_cart";
+
+// Keep the cart across page refreshes
+function loadCart() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    return Array.isArray(saved) ? saved : [];
+  } catch {
+    return [];
+  }
+}
 
 export function CartProvider({ children }) {
-  const [cart, setCart] = useState([]);
+  const [cart, setCart] = useState(loadCart);
 
-  // Add item
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(cart));
+    } catch {
+      // Cart still works for the current visit if storage is unavailable.
+    }
+  }, [cart]);
+
+  // Add item to cart
   const addToCart = (product, quantity = 1) => {
     setCart((prevCart) => {
       const existing = prevCart.find((item) => item.id === product.id);
+
       if (existing) {
-        // Update quantity
         return prevCart.map((item) =>
           item.id === product.id
             ? { ...item, quantity: item.quantity + quantity }
             : item
         );
       }
+
       return [...prevCart, { ...product, quantity }];
     });
   };
@@ -36,17 +55,33 @@ export function CartProvider({ children }) {
     );
   };
 
-  // Totals
+  // Clear cart after successful payment
+  const clearCart = () => setCart([]);
+
+  // Calculate product subtotal
   const subtotal = cart.reduce(
-    (acc, item) => acc + item.price * item.quantity,
+    (acc, item) => acc + Number(item.price) * item.quantity,
     0
   );
-  const tax = subtotal * 0.1;
-  const total = subtotal + tax;
+
+  // No additional tax is charged
+  const tax = 0;
+
+  // Customers pay exactly the product subtotal
+  const total = subtotal;
 
   return (
     <CartContext.Provider
-      value={{ cart, addToCart, removeFromCart, updateQuantity, subtotal, tax, total }}
+      value={{
+        cart,
+        addToCart,
+        removeFromCart,
+        updateQuantity,
+        clearCart,
+        subtotal,
+        tax,
+        total,
+      }}
     >
       {children}
     </CartContext.Provider>
